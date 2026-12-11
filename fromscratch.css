@@ -1,0 +1,131 @@
+body {
+    background-color: floralwhite;
+    color: #3b2a20;
+    font-family: Georgia, serif;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* Main Header */
+.header {
+    background-color: #3b2a20;
+    color: floralwhite;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.header h1 {
+    font-size: 40px;
+}
+
+.header a {
+    color: #d9a5a0;
+    text-decoration: none;
+    margin: 0 8px;
+}
+
+.header a:hover {
+    color: white;
+    text-decoration: underline;
+}
+
+/* Photo Gallery */
+.photo-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.photo-container img {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+/* Performance Video */
+.performances iframe {
+    display: block;
+    max-width: 100%;
+    margin: 20px auto;
+}
+
+/* Responsive Tableau Dashboard */
+.tableau-section {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.tableauPlaceholder {
+    width: 100% !important;
+    max-width: 100%;
+}
+
+.tableauViz {
+    max-width: 100%;
+}
+
+body > div:not(.header) {
+    padding-left: 30px;
+    padding-right: 30px;
+}
+
+/* Main Content Spacing */
+.about,
+.instruments,
+.photo-gallery,
+.performances,
+.interests,
+.tableau-section {
+    padding-left: 30px;
+    padding-right: 30px;
+    margin-bottom: 40px;
+}
+
+/* Section Headings */
+h2 {
+    color: #8b3a3a;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    border-bottom: 2px solid #c9a27e;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+}
+
+h3 {
+    color: #5b3928;
+    font-family: Georgia, serif;
+}
+
+/* Performance Videos */
+.performances iframe {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 16 / 9;
+    margin: 25px auto;
+    border: 3px solid #5b3928;
+    border-radius: 8px;
+}
+
+/* Tableau Dashboard Styling */
+.tableau-section {
+    background-color: #f3e8d5;
+    border: 2px solid #c9a27e;
+    border-radius: 8px;
+    padding: 25px;
+    margin: 40px auto;
+    max-width: 1200px;
+    box-sizing: border-box;
+}
+
+.tableau-section p {
+    color: #5b3928;
+    margin-bottom: 20px;
+}

@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Trivia Challenge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f5ead9;
+            color: #3b2a20;
+            font-family: Georgia, serif;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 35px;
+            background: #fffaf2;
+            border: 2px solid #c9a27e;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(59, 42, 32, 0.12);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #8b3a3a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #80634e;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f3e8d5;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stats strong {
+            display: block;
+            color: #8b3a3a;
+            font-size: 22px;
+        }
+
+        .difficulty {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 12px 18px;
+            margin: 5px;
+            border: none;
+            border-radius: 7px;
+            background: #8b3a3a;
+            color: white;
+            font-family: Georgia, serif;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #642727;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #c28b42;
+            outline-offset: 3px;
+        }
+
+        .difficulty button {
+            background: #c9a27e;
+            color: #3b2a20;
+        }
+
+        .difficulty button.active {
+            background: #8b3a3a;
+            color: white;
+        }
+
+        #question {
+            font-size: 22px;
+            line-height: 1.4;
+            margin: 25px 0;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .answers button {
+            min-height: 65px;
+            margin: 0;
+            background: #ead8c0;
+            color: #3b2a20;
+            border: 2px solid transparent;
+        }
+
+        .answers button:hover:not(:disabled) {
+            border-color: #8b3a3a;
+            background: #f0dfca;
+        }
+
+        .answers button:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .answers button.correct {
+            background: #d8ead3;
+            border-color: #4c8146;
+        }
+
+        .answers button.incorrect {
+            background: #f2d5d1;
+            border-color: #a34a40;
+        }
+
+        #feedback {
+            min-height: 30px;
+            margin: 20px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #hint {
+            padding: 12px;
+            background: #f3e8d5;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        #nextButton {
+            display: none;
+        }
+
+        #resultScreen {
+            display: none;
+            text-align: center;
+        }
+
+        #resultScreen h2 {
+            color: #8b3a3a;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #8b3a3a;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 22px;
+            }
+
+            .answers {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🎸 Music Trivia Challenge</h1>
+        <p class="subtitle">How well do you know your music?</p>
+    </header>
+
+    <div class="stats">
+        <div>
+            <strong id="score">0</strong>
+            Score
+        </div>
+        <div>
+            <strong id="questionNumber">0/10</strong>
+            Question
+        </div>
+        <div>
+            <strong id="streak">0</strong>
+            Streak
+        </div>
+    </div>
+
+    <div class="difficulty">
+        <p><strong>Choose your difficulty:</strong></p>
+        <button class="active" onclick="startGame('easy')">Easy</button>
+        <button onclick="startGame('medium')">Medium</button>
+        <button onclick="startGame('hard')">Hard</button>
+    </div>
+
+    <div id="gameScreen">
+        <p id="levelLabel"><strong>Easy Mode</strong></p>
+
+        <h2 id="question">Press Start to begin!</h2>
+
+        <div class="answers" id="answers"></div>
+
+        <div id="hint"></div>
+
+        <p id="feedback" aria-live="polite"></p>
+
+        <div class="center">
+            <button id="hintButton" onclick="showHint()">💡 Show Hint</button>
+            <button id="nextButton" onclick="nextQuestion()">Next Question →</button>
+        </div>
+    </div>
+
+    <div id="resultScreen">
+        <h2>🎶 Challenge Complete!</h2>
+        <h1 id="finalScore"></h1>
+        <p id="resultMessage"></p>
+        <button onclick="startGame(currentDifficulty)">Play Again</button>
+    </div>
+
+    <a class="back-link" href="fromscratch.html">← Back to My Musical Journey</a>
+
+</div>
+
+<script>
+    
+const questions = {
+    easy: [
+        {
+            question: "Which band released Abbey Road?",
+            answers: ["The Rolling Stones", "The Beatles", "The Who", "Queen"],
+            correct: "The Beatles",
+            hint: "They were one of the most influential British bands."
+        },
+        {
+            question: "Who was the lead singer of Nirvana?",
+            answers: ["Eddie Vedder", "Kurt Cobain", "Chris Cornell", "Thom Yorke"],
+            correct: "Kurt Cobain",
+            hint: "He was also known for writing many of the band's songs."
+        },
+        {
+            question: "Which artist is known as the King of Pop?",
+            answers: ["Prince", "Elvis Presley", "Michael Jackson", "David Bowie"],
+            correct: "Michael Jackson",
+            hint: "His album Thriller became one of the best-selling albums ever."
+        },
+        {
+            question: "Which band recorded Bohemian Rhapsody?",
+            answers: ["Queen", "Pink Floyd", "The Beatles", "Aerosmith"],
+            correct: "Queen",
+            hint: "Freddie Mercury was their legendary frontman."
+        },
+        {
+            question: "Which artist released Purple Rain?",
+            answers: ["Prince", "Bruce Springsteen", "Elton John", "Stevie Wonder"],
+            correct: "Prince",
+            hint: "He was famous for his incredible guitar playing and unique style."
+        },
+        {
+            question: "Which band is famous for the song Smells Like Teen Spirit?",
+            answers: ["Green Day", "Nirvana", "Pearl Jam", "Soundgarden"],
+            correct: "Nirvana",
+            hint: "The song helped bring grunge into mainstream music."
+        },
+        {
+            question: "Who was the lead singer of Queen?",
+            answers: ["Mick Jagger", "Freddie Mercury", "Robert Plant", "David Byrne"],
+            correct: "Freddie Mercury",
+            hint: "He was famous for his powerful voice and stage presence."
+        },
+        {
+            question: "Which artist released the song Like a Rolling Stone?",
+            answers: ["Bob Dylan", "Neil Young", "Tom Petty", "Johnny Cash"],
+            correct: "Bob Dylan",
+            hint: "He also won the Nobel Prize in Literature."
+        },
+        {
+            question: "Which band released the album Nevermind?",
+            answers: ["Radiohead", "Nirvana", "Oasis", "R.E.M."],
+            correct: "Nirvana",
+            hint: "The album cover features a swimming baby."
+        },
+        {
+            question: "Which band is known for the song Stairway to Heaven?",
+            answers: ["Led Zeppelin", "The Doors", "Black Sabbath", "The Who"],
+            correct: "Led Zeppelin",
+            hint: "Jimmy Page played guitar in this legendary band."
+        }
+    ],
+
+    medium: [
+        {
+            question: "What was David Bowie's famous alter ego called?",
+            answers: ["Ziggy Stardust", "Major Tom", "The Thin Duke", "Aladdin Sane"],
+            correct: "Ziggy Stardust",
+            hint: "The character appeared on a famous 1972 album."
+        },
+        {
+            question: "Which band released the album OK Computer?",
+            answers: ["Blur", "Radiohead", "Oasis", "Coldplay"],
+            correct: "Radiohead",
+            hint: "The band's lead singer is Thom Yorke."
+        },
+        {
+            question: "What was the name of the Beatles' final studio album released in 1970?",
+            answers: ["Let It Be", "Help!", "Revolver", "Rubber Soul"],
+            correct: "Let It Be",
+            hint: "Its title track became one of their most famous songs."
+        },
+        {
+            question: "Which band featured Eddie Vedder as its lead singer?",
+            answers: ["Alice in Chains", "Pearl Jam", "Soundgarden", "Stone Temple Pilots"],
+            correct: "Pearl Jam",
+            hint: "They released the album Ten in 1991."
+        },
+        {
+            question: "Which artist released the album Blue in 1971?",
+            answers: ["Joni Mitchell", "Carole King", "Patti Smith", "Stevie Nicks"],
+            correct: "Joni Mitchell",
+            hint: "She is a highly influential singer-songwriter."
+        },
+        {
+            question: "Which band recorded the album Rumours?",
+            answers: ["The Eagles", "Fleetwood Mac", "The Doobie Brothers", "ABBA"],
+            correct: "Fleetwood Mac",
+            hint: "The album includes the song Dreams."
+        },
+        {
+            question: "Which band released the album The Joshua Tree?",
+            answers: ["U2", "R.E.M.", "The Cure", "Depeche Mode"],
+            correct: "U2",
+            hint: "Bono is the band's lead singer."
+        },
+        {
+            question: "What was the name of the lead singer of The Doors?",
+            answers: ["Jim Morrison", "Lou Reed", "Iggy Pop", "Patti Smith"],
+            correct: "Jim Morrison",
+            hint: "He was also known for his poetry."
+        },
+        {
+            question: "Which band released the album Definitely Maybe?",
+            answers: ["Blur", "Oasis", "Pulp", "The Verve"],
+            correct: "Oasis",
+            hint: "The Gallagher brothers were members."
+        },
+        {
+            question: "Which musician was the lead singer of Soundgarden?",
+            answers: ["Chris Cornell", "Layne Staley", "Kurt Cobain", "Eddie Vedder"],
+            correct: "Chris Cornell",
+            hint: "He also formed the band Audioslave."
+        }
+    ],
+
+    hard: [
+        {
+            question: "Which band released the influential album Marquee Moon?",
+            answers: ["Television", "Talking Heads", "The Velvet Underground", "Pere Ubu"],
+            correct: "Television",
+            hint: "Tom Verlaine was the band's frontman."
+        },
+        {
+            question: "What was the title of the Velvet Underground's debut album?",
+            answers: ["Loaded", "White Light/White Heat", "The Velvet Underground & Nico", "Transformer"],
+            correct: "The Velvet Underground & Nico",
+            hint: "The album cover featured a famous banana design."
+        },
+        {
+            question: "Which band released the album In the Aeroplane Over the Sea?",
+            answers: ["Modest Mouse", "Neutral Milk Hotel", "Pavement", "Built to Spill"],
+            correct: "Neutral Milk Hotel",
+            hint: "The album was released in 1998."
+        },
+        {
+            question: "Which artist released the album Horses in 1975?",
+            answers: ["Patti Smith", "Debbie Harry", "Joan Jett", "Chrissie Hynde"],
+            correct: "Patti Smith",
+            hint: "She is often associated with the early New York punk scene."
+        },
+        {
+            question: "Which band released the album Loveless?",
+            answers: ["Slowdive", "My Bloody Valentine", "Ride", "Cocteau Twins"],
+            correct: "My Bloody Valentine",
+            hint: "The album is considered a landmark of shoegaze."
+        },
+        {
+            question: "Which band released the album Unknown Pleasures?",
+            answers: ["Joy Division", "New Order", "The Cure", "Bauhaus"],
+            correct: "Joy Division",
+            hint: "Its famous cover features white wave-like lines on a black background."
+        },
+        {
+            question: "Who produced the Beatles' album Sgt. Pepper's Lonely Hearts Club Band?",
+            answers: ["George Martin", "Phil Spector", "Brian Wilson", "Rick Rubin"],
+            correct: "George Martin",
+            hint: "He was often called the Fifth Beatle."
+        },
+        {
+            question: "Which band released the album Doolittle?",
+            answers: ["Pixies", "Sonic Youth", "Dinosaur Jr.", "The Replacements"],
+            correct: "Pixies",
+            hint: "The band recorded the song Where Is My Mind?"
+        },
+        {
+            question: "Which artist released the album Hunky Dory?",
+            answers: ["Lou Reed", "David Bowie", "Iggy Pop", "Marc Bolan"],
+            correct: "David Bowie",
+            hint: "It includes the song Life on Mars?"
+        },
+        {
+            question: "Which band released the album The Queen Is Dead?",
+            answers: ["The Cure", "The Smiths", "Echo & the Bunnymen", "The Stone Roses"],
+            correct: "The Smiths",
+            hint: "Morrissey and Johnny Marr were key members."
+        }
+    ]
+};
+
+
+    let currentDifficulty = "easy";
+    let gameQuestions = [];
+    let questionIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+    let hintUsed = false;
+
+    function startGame(level) {
+        currentDifficulty = level;
+        gameQuestions = [...questions[level]]
+            .sort(() => Math.random() - 0.5);
+
+        questionIndex = 0;
+        score = 0;
+        streak = 0;
+        answered = false;
+        hintUsed = false;
+
+        document.getElementById("gameScreen").style.display = "block";
+        document.getElementById("resultScreen").style.display = "none";
+
+        document.querySelectorAll(".difficulty button").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.textContent.toLowerCase() === level
+            );
+        });
+
+        document.getElementById("levelLabel").textContent =
+            level.charAt(0).toUpperCase() + level.slice(1) + " Mode";
+
+        updateStats();
+        showQuestion();
+    }
+
+    function showQuestion() {
+        answered = false;
+        hintUsed = false;
+
+        const q = gameQuestions[questionIndex];
+
+        document.getElementById("question").textContent = q.question;
+        document.getElementById("feedback").textContent = "";
+        document.getElementById("hint").style.display = "none";
+        document.getElementById("hint").textContent = "";
+        document.getElementById("hintButton").style.display = "inline-block";
+        document.getElementById("nextButton").style.display = "none";
+
+        const answersDiv = document.getElementById("answers");
+        answersDiv.innerHTML = "";
+
+        const shuffledAnswers = [...q.answers]
+            .sort(() => Math.random() - 0.5);
+
+        shuffledAnswers.forEach(answer => {
+            const button = document.createElement("button");
+            button.textContent = answer;
+            button.onclick = () => checkAnswer(answer, button);
+            answersDiv.appendChild(button);
+        });
+
+        updateStats();
+    }
+
+    function checkAnswer(answer, selectedButton) {
+        if (answered) return;
+
+        answered = true;
+
+        const q = gameQuestions[questionIndex];
+        const buttons = document.querySelectorAll(".answers button");
+
+        buttons.forEach(button => {
+            button.disabled = true;
+
+            if (button.textContent === q.correct) {
+                button.classList.add("correct");
+            }
+        });
+
+        if (answer === q.correct) {
+            streak++;
+            const points = 10 + (streak - 1) * 5;
+            score += points;
+
+            document.getElementById("feedback").textContent =
+                "Correct! +" + points + " points! 🎉";
+        } else {
+            streak = 0;
+            selectedButton.classList.add("incorrect");
+
+            document.getElementById("feedback").textContent =
+                "Not quite! The correct answer is " + q.correct + ".";
+        }
+
+        updateStats();
+
+        document.getElementById("hintButton").style.display = "none";
+        document.getElementById("nextButton").style.display = "inline-block";
+
+        if (questionIndex === gameQuestions.length - 1) {
+            document.getElementById("nextButton").textContent = "See Results";
+        } else {
+            document.getElementById("nextButton").textContent = "Next Question →";
+        }
+    }
+
+    function showHint() {
+        if (answered || hintUsed) return;
+
+        hintUsed = true;
+
+        const hint = gameQuestions[questionIndex].hint;
+
+        document.getElementById("hint").textContent = "Hint: " + hint;
+        document.getElementById("hint").style.display = "block";
+        document.getElementById("hintButton").style.display = "none";
+    }
+
+    function nextQuestion() {
+        questionIndex++;
+
+        if (questionIndex >= gameQuestions.length) {
+            showResults();
+        } else {
+            showQuestion();
+        }
+    }
+
+    function updateStats() {
+        document.getElementById("score").textContent = score;
+        document.getElementById("questionNumber").textContent =
+            (questionIndex + 1) + "/10";
+        document.getElementById("streak").textContent = streak;
+    }
+
+    function showResults() {
+        document.getElementById("gameScreen").style.display = "none";
+        document.getElementById("resultScreen").style.display = "block";
+
+        document.getElementById("finalScore").textContent =
+            score + " points";
+
+        let message;
+
+        if (score >= 150) {
+            message = "Incredible! You're a music expert! 🏆";
+        } else if (score >= 100) {
+            message = "Great job! You really know your music! 🎸";
+        } else if (score >= 50) {
+            message = "Nice work! Keep exploring music! 🎵";
+        } else {
+            message = "Good effort! Every musician keeps learning! 🎶";
+        }
+
+        document.getElementById("resultMessage").textContent = message;
+    }
+
+    startGame("easy");
+</script>
+
+</body>
+</html>
